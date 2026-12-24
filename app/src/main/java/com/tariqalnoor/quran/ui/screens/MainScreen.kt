@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import com.tariqalnoor.quran.data.QuranRepository
 import com.tariqalnoor.quran.data.local.SettingsDataStore
 
@@ -13,9 +14,24 @@ fun MainScreen() {
     val context = LocalContext.current
     val repo = remember { QuranRepository(context) }
     val store = remember { SettingsDataStore(context) }
-    val quran = remember { repo.load() }
+
+    // تحميل آمن: إذا فشل، رجّع قائمة فاضية ولا تنهار
+    val quran = remember {
+        try { repo.load() } catch (e: Exception) { e.printStackTrace(); emptyList() }
+    }
     var tab by remember { mutableIntStateOf(0) }
     val memorized by store.memorized.collectAsState(emptySet())
+
+    // إذا القرآن فاضي، اعرض رسالة بدل الانهيار
+    if (quran.isEmpty()) {
+        Box(modifier = Modifier.fillMaxSize().padding(24.dp)) {
+            Text(
+                text = "طريق النور\n\nالتطبيق فتح تمام، بس ملف القرآن مو موجود.\nانسخ لي ملف QuranRepository.kt عشان أصلحه لك.",
+                textAlign = TextAlign.Center
+            )
+        }
+        return
+    }
 
     Scaffold(
         bottomBar = {
