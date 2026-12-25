@@ -23,7 +23,7 @@ fun MainScreen() {
     val memorized by store.memorized.collectAsState(emptySet())
 
     // إذا القرآن فاضي، اعرض رسالة بدل الانهيار
-    if (quran.isEmpty()) {
+    if (quran.surahs.isEmpty())
         Box(modifier = Modifier.fillMaxSize().padding(24.dp)) {
             Text(
                 text = "طريق النور\n\nالتطبيق فتح تمام، بس ملف القرآن مو موجود.\nانسخ لي ملف QuranRepository.kt عشان أصلحه لك.",
